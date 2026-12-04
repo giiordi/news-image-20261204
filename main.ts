@@ -7,6 +7,17 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const destination = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
-const frontPage = readFileSync(new URL('./entry.png', import.meta.url));
+let frontPage;
+try {
+  frontPage = readFileSync(new URL('./entry.png', import.meta.url));
+} catch (error) {
+  console.error(`Cannot read source entry.png; check that it exists and is readable: ${error.message}`);
+  process.exit(1);
+}
+if (frontPage.length === 0) {
+  console.error('Cannot copy source entry.png: the image file is empty.');
+  process.exit(1);
+}
 mkdirSync(destination, { recursive: true });
 writeFileSync(resolve(destination, 'entry.png'), frontPage);
+console.error(`Copied ${frontPage.length} bytes to ${resolve(destination, 'entry.png')}`);
