@@ -18,6 +18,11 @@ if (frontPage.length === 0) {
   console.error('Cannot copy source entry.png: the image file is empty.');
   process.exit(1);
 }
-mkdirSync(destination, { recursive: true });
-writeFileSync(resolve(destination, 'entry.png'), frontPage);
+try {
+  mkdirSync(destination, { recursive: true });
+  writeFileSync(resolve(destination, 'entry.png'), frontPage);
+} catch (error) {
+  console.error(`Cannot create the output directory or write entry.png in ${destination}: ${error.message}`);
+  process.exit(1);
+}
 console.error(`Copied ${frontPage.length} bytes to ${resolve(destination, 'entry.png')}`);
